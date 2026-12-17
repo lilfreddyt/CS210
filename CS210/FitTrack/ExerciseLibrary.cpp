@@ -5,7 +5,7 @@
 
 using namespace std;
 
-string normalizeName(string name) {
+string ExerciseLibrary::normalizeName(string name) const {
     while (!name.empty() && name.front() == ' ') {
         name.erase(name.begin());
     }
@@ -14,55 +14,119 @@ string normalizeName(string name) {
         name.pop_back();
     }
 
-    transform(name.begin(), name.end(), name.begin(),
+    transform(
+        name.begin(),
+        name.end(),
+        name.begin(),
         [](unsigned char c) {
             return tolower(c);
-        });
+        }
+    );
 
     return name;
 }
 
 ExerciseLibrary::ExerciseLibrary() {
     exercises["bench press"] =
-        {"Bench Press", "Chest", "Compound"};
+        {"Bench Press", "Chest"};
+
+    exercises["incline dumbbell press"] =
+        {"Incline Dumbbell Press", "Chest"};
+
+    exercises["push-up"] =
+        {"Push-Up", "Chest"};
+
+    exercises["chest press"] =
+        {"Chest Press", "Chest"};
 
     exercises["shoulder press"] =
-        {"Shoulder Press", "Shoulders", "Compound"};
+        {"Shoulder Press", "Shoulders"};
+
+    exercises["lateral raise"] =
+        {"Lateral Raise", "Shoulders"};
 
     exercises["tricep pushdown"] =
-        {"Tricep Pushdown", "Triceps", "Isolation"};
+        {"Tricep Pushdown", "Triceps"};
 
     exercises["pull-up"] =
-        {"Pull-Up", "Back", "Compound"};
+        {"Pull-Up", "Back"};
 
     exercises["lat pulldown"] =
-        {"Lat Pulldown", "Back", "Compound"};
+        {"Lat Pulldown", "Back"};
+
+    exercises["barbell row"] =
+        {"Barbell Row", "Back"};
 
     exercises["bicep curl"] =
-        {"Bicep Curl", "Biceps", "Isolation"};
+        {"Bicep Curl", "Biceps"};
 
     exercises["squat"] =
-        {"Squat", "Quads", "Compound"};
+        {"Squat", "Quads"};
 
     exercises["leg press"] =
-        {"Leg Press", "Quads", "Compound"};
+        {"Leg Press", "Quads"};
 
     exercises["romanian deadlift"] =
-        {"Romanian Deadlift", "Hamstrings", "Compound"};
+        {"Romanian Deadlift", "Hamstrings"};
 
     exercises["leg curl"] =
-        {"Leg Curl", "Hamstrings", "Isolation"};
+        {"Leg Curl", "Hamstrings"};
 }
 
-void ExerciseLibrary::viewExercises() {
+vector<Exercise> ExerciseLibrary::getAllExercises() const {
+    vector<Exercise> result;
+
+    for (const auto& entry : exercises) {
+        result.push_back(entry.second);
+    }
+
+    return result;
+}
+
+void ExerciseLibrary::viewExercises() const {
     cout << "\n===== EXERCISE LIBRARY =====\n\n";
 
-    for (const auto &entry : exercises) {
-        const Exercise &exercise = entry.second;
+    for (const auto& entry : exercises) {
+        const Exercise& exercise = entry.second;
 
         cout << exercise.name << endl;
-        cout << "Muscle Group: " << exercise.muscleGroup << endl;
-        cout << "Type: " << exercise.type << "\n\n";
+        cout << "Muscle Group: "
+             << exercise.muscleGroup << "\n\n";
+    }
+}
+
+void ExerciseLibrary::insertionSort(
+    vector<Exercise>& exerciseList) const {
+
+    for (size_t i = 1; i < exerciseList.size(); i++) {
+        Exercise current = exerciseList[i];
+
+        int j = static_cast<int>(i) - 1;
+
+        while (
+            j >= 0 &&
+            exerciseList[j].name > current.name
+        ) {
+            exerciseList[j + 1] = exerciseList[j];
+            j--;
+        }
+
+        exerciseList[j + 1] = current;
+    }
+}
+
+void ExerciseLibrary::viewExercisesSorted() const {
+    vector<Exercise> sorted = getAllExercises();
+
+    insertionSort(sorted);
+
+    cout << "\n===== EXERCISES A-Z =====\n\n";
+
+    for (const Exercise& exercise : sorted) {
+        cout << exercise.name
+             << " - "
+             << exercise.muscleGroup
+             << endl;
     }
 }
 
@@ -78,23 +142,18 @@ Exercise* ExerciseLibrary::findExercise(string name) {
     return &found->second;
 }
 
-void ExerciseLibrary::searchExercise() {
-    string name;
+const Exercise* ExerciseLibrary::findExercise(
+    string name) const {
 
-    cout << "\nEnter exercise name: ";
-    getline(cin, name);
+    name = normalizeName(name);
 
-    Exercise* exercise = findExercise(name);
+    auto found = exercises.find(name);
 
-    if (exercise == nullptr) {
-        cout << "\nExercise not found.\n";
-        return;
+    if (found == exercises.end()) {
+        return nullptr;
     }
 
-    cout << "\n===== EXERCISE FOUND =====\n\n";
-    cout << "Name: " << exercise->name << endl;
-    cout << "Muscle Group: " << exercise->muscleGroup << endl;
-    cout << "Type: " << exercise->type << endl;
+    return &found->second;
 }
 
 void ExerciseLibrary::addCustomExercise() {
@@ -105,6 +164,11 @@ void ExerciseLibrary::addCustomExercise() {
     cout << "Exercise name: ";
     getline(cin, exercise.name);
 
+    if (exercise.name.empty()) {
+        cout << "\nExercise name cannot be empty.\n";
+        return;
+    }
+
     if (findExercise(exercise.name) != nullptr) {
         cout << "\nExercise already exists.\n";
         return;
@@ -112,9 +176,6 @@ void ExerciseLibrary::addCustomExercise() {
 
     cout << "Muscle group: ";
     getline(cin, exercise.muscleGroup);
-
-    cout << "Exercise type: ";
-    getline(cin, exercise.type);
 
     exercises[normalizeName(exercise.name)] = exercise;
 

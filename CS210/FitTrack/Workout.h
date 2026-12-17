@@ -2,26 +2,26 @@
 #define WORKOUT_H
 
 #include <list>
-#include <queue>
 #include "Exercise.h"
 
 using namespace std;
-
-struct WorkoutExercise {
-    Exercise exercise;
-    int sets;
-    int reps;
-    double weight;
-};
 
 class Workout {
 private:
     list<WorkoutExercise> exercises;
 
 public:
-    void addExercise(Exercise exercise, int sets, int reps, double weight);
-    void viewWorkout();
-    void startWorkout();
+    void addExercise(
+        Exercise exercise,
+        int sets,
+        int reps,
+        double weight
+    );
+
+    void removeExercise(string name);
+    void viewWorkout() const;
+    void startWorkout() const;
+    bool empty() const;
 };
 
 #endif

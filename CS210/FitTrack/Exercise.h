@@ -8,7 +8,13 @@ using namespace std;
 struct Exercise {
     string name;
     string muscleGroup;
-    string type;
+};
+
+struct WorkoutExercise {
+    Exercise exercise;
+    int sets;
+    int reps;
+    double weight;
 };
 
 #endif
